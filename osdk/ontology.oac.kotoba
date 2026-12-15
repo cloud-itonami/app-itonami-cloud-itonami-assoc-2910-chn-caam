@@ -1,0 +1,111 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-assoc-2910-chn-caam
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.caamautomotiverulecatalog.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-assoc-2910-chn-caam")
+  (:iri-base "https://itonami.cloud/ns/caam-automotive-rule-catalog#")
+
+  (class :caam-automotive-rule-catalog/RegulatoryRule
+    (:extends [:kotoba/Resource])
+    (:implements [:caam-automotive-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :caam-automotive-rule-catalog/entityId)
+    (:required [:caam-automotive-rule-catalog/entityId :caam-automotive-rule-catalog/ruleCode :caam-automotive-rule-catalog/ruleTitleZh :caam-automotive-rule-catalog/ruleTitleEn :caam-automotive-rule-catalog/topicCategory :caam-automotive-rule-catalog/effectiveDate :caam-automotive-rule-catalog/revisionCount])
+    (:invariant "A RegulatoryRule may only be created or modified by the RuleAuthority; no downstream object may mutate rule content directly.")
+    (:meaning "Source-of-truth boundary for regulatory rule content"))
+
+  (class :caam-automotive-rule-catalog/AssociationMember
+    (:extends [:kotoba/Resource])
+    (:implements [:caam-automotive-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :caam-automotive-rule-catalog/entityId)
+    (:required [:caam-automotive-rule-catalog/entityId :caam-automotive-rule-catalog/memberNameZh :caam-automotive-rule-catalog/memberNameEn :caam-automotive-rule-catalog/membershipTier :caam-automotive-rule-catalog/joinedDate :caam-automotive-rule-catalog/isCompliant :caam-automotive-rule-catalog/vehicleProductionVolume])
+    (:invariant "CoverageEntry.entryCount must be non-negative and coverageRatio must fall within [0.0, 1.0]; associationCovered is true only when entryCount")
+    (:meaning "Bounded reporting scope for catalog coverage metrics"))
+
+  (class :caam-automotive-rule-catalog/CoverageEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:caam-automotive-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :caam-automotive-rule-catalog/entityId)
+    (:required [:caam-automotive-rule-catalog/entityId :caam-automotive-rule-catalog/entryCount :caam-automotive-rule-catalog/associationCovered :caam-automotive-rule-catalog/topicBreakdownJson :caam-automotive-rule-catalog/lastSyncedAt :caam-automotive-rule-catalog/coverageRatio])
+    (:invariant "Once an AuditLedgerEntry is recorded, its payloadHash and occurredAt fields must never be altered; isVerified transitions only from false to")
+    (:meaning "Append-only audit trail guarantee"))
+
+  (class :caam-automotive-rule-catalog/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:caam-automotive-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :caam-automotive-rule-catalog/entityId)
+    (:required [:caam-automotive-rule-catalog/entityId :caam-automotive-rule-catalog/operationType :caam-automotive-rule-catalog/actorId :caam-automotive-rule-catalog/occurredAt :caam-automotive-rule-catalog/payloadHash :caam-automotive-rule-catalog/isVerified])
+    (:invariant "AssociationMember.isCompliant must be false when membershipTier is 'observer' or 'associate' and no applicable rules have been acknowledged.")
+    (:meaning "Membership compliance state machine"))
+
+  (class :caam-automotive-rule-catalog/TopicCategory
+    (:extends [:kotoba/Resource])
+    (:implements [:caam-automotive-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :caam-automotive-rule-catalog/entityId)
+    (:required [:caam-automotive-rule-catalog/entityId :caam-automotive-rule-catalog/categoryCode :caam-automotive-rule-catalog/categoryLabelZh :caam-automotive-rule-catalog/categoryLabelEn :caam-automotive-rule-catalog/sortOrder :caam-automotive-rule-catalog/isActive])
+    (:invariant "Two FederationNode records may only be linked when their iso3166Code values differ; a node may not peer with itself.")
+    (:meaning "Peer-to-peer association alignment constraint"))
+
+  (class :caam-automotive-rule-catalog/FederationNode
+    (:extends [:kotoba/Resource])
+    (:implements [:caam-automotive-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :caam-automotive-rule-catalog/entityId)
+    (:required [:caam-automotive-rule-catalog/entityId :caam-automotive-rule-catalog/repoSlug :caam-automotive-rule-catalog/iso3166Code :caam-automotive-rule-catalog/associationAbbr :caam-automotive-rule-catalog/linkedAt :caam-automotive-rule-catalog/isPrimary])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A node in the cloud-itonami compliance-fact federation representing a peer association repository aligned to ISIC 2910."))
+
+  (relation :caam-automotive-rule-catalog/ruleBelongsToTopic
+    (:from :caam-automotive-rule-catalog/RegulatoryRule)
+    (:to :caam-automotive-rule-catalog/TopicCategory)
+    (:foreign-key :caam-automotive-rule-catalog/entityId))
+
+  (relation :caam-automotive-rule-catalog/memberSubjectToRule
+    (:from :caam-automotive-rule-catalog/AssociationMember)
+    (:to :caam-automotive-rule-catalog/RegulatoryRule)
+    (:foreign-key :caam-automotive-rule-catalog/entityId))
+
+  (relation :caam-automotive-rule-catalog/coverageEntryTracksRules
+    (:from :caam-automotive-rule-catalog/CoverageEntry)
+    (:to :caam-automotive-rule-catalog/RegulatoryRule)
+    (:foreign-key :caam-automotive-rule-catalog/entityId))
+
+  (relation :caam-automotive-rule-catalog/auditEntryReferencesRule
+    (:from :caam-automotive-rule-catalog/AuditLedgerEntry)
+    (:to :caam-automotive-rule-catalog/RegulatoryRule)
+    (:foreign-key :caam-automotive-rule-catalog/entityId))
+
+  (action :caam-automotive-rule-catalog/sync-rule-catalog
+    (:target :caam-automotive-rule-catalog/RegulatoryRule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Synchronise the latest set of CAAM self-regulatory rules from the authoritative source into the catalog, creating or updating RegulatoryRule records."))
+
+  (action :caam-automotive-rule-catalog/report-coverage
+    (:target :caam-automotive-rule-catalog/CoverageEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Generate a bounded coverage report entry summarising entry-count, association-covered status, and topic breakdown for the current catalog state."))
+
+  (action :caam-automotive-rule-catalog/record-audit-entry
+    (:target :caam-automotive-rule-catalog/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Append an immutable audit ledger entry capturing an operation against the rule catalog with payload hash for integrity verification."))
+
+  (action :caam-automotive-rule-catalog/register-member
+    (:target :caam-automotive-rule-catalog/AssociationMember)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Register or update an association member record reflecting current CAAM membership status and production volume."))
+
+  (action :caam-automotive-rule-catalog/link-federation-node
+    (:target :caam-automotive-rule-catalog/FederationNode)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Establish a federation link between this CAAM node and a peer association node in the cloud-itonami compliance-fact federation."))
+
+)
