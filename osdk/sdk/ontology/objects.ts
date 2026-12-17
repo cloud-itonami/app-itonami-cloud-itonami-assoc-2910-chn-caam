@@ -1,6 +1,6 @@
-export { AssociationMember } from './objects/AssociationMember.js';
-export { AuditLedgerEntry } from './objects/AuditLedgerEntry.js';
-export { CoverageEntry } from './objects/CoverageEntry.js';
-export { FederationNode } from './objects/FederationNode.js';
-export { RegulatoryRule } from './objects/RegulatoryRule.js';
-export { TopicCategory } from './objects/TopicCategory.js';
+export { Assoc2910ChnCaamConceptNode } from './objects/Assoc2910ChnCaamConceptNode.js';
+export { Assoc2910ChnCaamCrosswalkEdge } from './objects/Assoc2910ChnCaamCrosswalkEdge.js';
+export { Assoc2910ChnCaamReceipt } from './objects/Assoc2910ChnCaamReceipt.js';
+export { Assoc2910ChnCaamSchemeEntry } from './objects/Assoc2910ChnCaamSchemeEntry.js';
+export { RepositoryAnchor } from './objects/RepositoryAnchor.js';
+export { BunruiTaikeiScheme } from './objects/BunruiTaikeiScheme.js';
