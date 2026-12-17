@@ -1,7 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
   defineLink,
   defineObject,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -29,270 +34,327 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-// Governance shell: west-manifest gov/DomainGovernedArtifact from ./governance-core.mts (codex:awai-network-oac-wave4),
-// instead of a per-repository copy.
-import {
-  domainGovernedArtifact,
-  governedInterfaceMapping,
-  sptEgressPermitted,
-  sptExecutionMode,
-  sptGovernanceStatus,
-  sptValidationDigest,
-} from "./governance-core.mts";
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
+  apiName: "validationDigest",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptExecutionMode = importSharedPropertyType({
+  apiName: "executionMode",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptEgressPermitted = importSharedPropertyType({
+  apiName: "egressPermitted",
+  packageName: "gov",
+  typeHint: "boolean",
+});
+export const sptGovernanceStatus = importSharedPropertyType({
+  apiName: "governanceStatus",
+  packageName: "gov",
+  typeHint: "string",
+});
 
-export { domainGovernedArtifact, sptEgressPermitted, sptExecutionMode, sptGovernanceStatus, sptValidationDigest };
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
+  },
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-const interfaceMapping = governedInterfaceMapping;
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-export const objRegulatoryRule = defineObject({
-  apiName: "RegulatoryRule",
-  displayName: "Regulatory Rule",
-  pluralDisplayName: "Regulatory Rules",
-  description: "A single self-regulatory rule or standard published by CAAM covering motor vehicle manufacturing compliance.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.BunruiTaikeiScheme",
+  displayName: "Bunrui Taikei Scheme",
+  pluralDisplayName: "Bunrui Taikei Schemes",
+  primaryKeyPropertyApiName: "schemeId",
+  titlePropertyApiName: "schemeId",
+  properties: [
+    { apiName: "schemeId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+const interfaceMapping = [
+  {
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
+    propertyMapping: [
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
+    ],
+  },
+];
+
+export const objAssoc2910ChnCaamSchemeEntry = defineObject({
+  apiName: "Assoc2910ChnCaamSchemeEntry",
+  displayName: "ASSOC-2910-CHN-CAAM Scheme Entry",
+  pluralDisplayName: "ASSOC-2910-CHN-CAAM Scheme Entrys",
+  description: "Confirmed canonical scheme entry aligned to oac.BunruiTaikeiScheme (ASSOC-2910-CHN-CAAM).",
+  primaryKeyPropertyApiName: "schemeEntryId",
+  titlePropertyApiName: "schemeEntryId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    ruleCode: str(),
-    ruleTitleZh: str(),
-    ruleTitleEn: str(),
-    topicCategory: str(),
-    effectiveDate: ts(),
-    revisionCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    schemeEntryId: str(),
+    schemeCode: str(),
+    canonicalParentScheme: str(),
+    codebookDigest: str(),
+    revisionLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objAssociationMember = defineObject({
-  apiName: "AssociationMember",
-  displayName: "Association Member",
-  pluralDisplayName: "Association Members",
-  description: "An enterprise or organisation that holds membership in CAAM and is subject to its self-regulatory rules.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objAssoc2910ChnCaamConceptNode = defineObject({
+  apiName: "Assoc2910ChnCaamConceptNode",
+  displayName: "ASSOC-2910-CHN-CAAM Concept Node",
+  pluralDisplayName: "ASSOC-2910-CHN-CAAM Concept Nodes",
+  description: "Deterministic classification node implementing oac.ContentAddressedArtifact.",
+  primaryKeyPropertyApiName: "conceptNodeId",
+  titlePropertyApiName: "conceptNodeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    memberNameZh: str(),
-    memberNameEn: str(),
-    membershipTier: str(),
-    joinedDate: ts(),
-    isCompliant: bool(),
-    vehicleProductionVolume: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    conceptNodeId: str(),
+    classificationCode: str(),
+    canonicalLabel: str(),
+    hierarchyDepth: int(),
+    parentConceptCode: str(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objCoverageEntry = defineObject({
-  apiName: "CoverageEntry",
-  displayName: "Coverage Entry",
-  pluralDisplayName: "Coverage Entrys",
-  description: "A bounded coverage report entry tracking how many rules are catalogued, which topics are covered, and whether a given member is addressed by a rule.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objAssoc2910ChnCaamCrosswalkEdge = defineObject({
+  apiName: "Assoc2910ChnCaamCrosswalkEdge",
+  displayName: "ASSOC-2910-CHN-CAAM Crosswalk Edge",
+  pluralDisplayName: "ASSOC-2910-CHN-CAAM Crosswalk Edges",
+  description: "Deterministic typed crosswalk link connecting ASSOC-2910-CHN-CAAM concepts to external registries.",
+  primaryKeyPropertyApiName: "crosswalkEdgeId",
+  titlePropertyApiName: "crosswalkEdgeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    entryCount: int(),
-    associationCovered: bool(),
-    topicBreakdownJson: str(),
-    lastSyncedAt: ts(),
-    coverageRatio: dbl(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    crosswalkEdgeId: str(),
+    targetSchemeCode: str(),
+    targetConceptCode: str(),
+    mappingRelation: str(),
+    conceptNodeId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objAuditLedgerEntry = defineObject({
-  apiName: "AuditLedgerEntry",
-  displayName: "Audit Ledger Entry",
-  pluralDisplayName: "Audit Ledger Entrys",
-  description: "An immutable audit record capturing a change or read operation against the rule catalog for transparency and traceability.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objAssoc2910ChnCaamReceipt = defineObject({
+  apiName: "Assoc2910ChnCaamReceipt",
+  displayName: "ASSOC-2910-CHN-CAAM Yataverse Receipt",
+  pluralDisplayName: "ASSOC-2910-CHN-CAAM Yataverse Receipts",
+  description: "Content-addressed CARv2 / B2 persistence receipt for ASSOC-2910-CHN-CAAM.",
+  primaryKeyPropertyApiName: "receiptId",
+  titlePropertyApiName: "receiptId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    operationType: str(),
-    actorId: str(),
-    occurredAt: ts(),
-    payloadHash: str(),
-    isVerified: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    receiptId: str(),
+    rootCid: str(),
+    storageBackend: str(),
+    verifiedAt: ts(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objTopicCategory = defineObject({
-  apiName: "TopicCategory",
-  displayName: "Topic Category",
-  pluralDisplayName: "Topic Categorys",
-  description: "A high-level classification bucket used to organise CAAM self-regulatory rules by subject matter.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    categoryCode: str(),
-    categoryLabelZh: str(),
-    categoryLabelEn: str(),
-    sortOrder: int(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objFederationNode = defineObject({
-  apiName: "FederationNode",
-  displayName: "Federation Node",
-  pluralDisplayName: "Federation Nodes",
-  description: "A node in the cloud-itonami compliance-fact federation representing a peer association repository aligned to ISIC 2910.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    repoSlug: str(),
-    iso3166Code: str(),
-    associationAbbr: str(),
-    linkedAt: ts(),
-    isPrimary: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const linkRuleBelongsToTopic = defineLink({
-  apiName: "ruleBelongsToTopic",
+export const linkSchemeToConceptNodes = defineLink({
+  apiName: "schemeToConceptNodes",
   one: {
-    object: objRegulatoryRule,
+    object: objAssoc2910ChnCaamSchemeEntry,
     metadata: {
-      apiName: "rules",
-      displayName: "rules",
-      pluralDisplayName: "rules",
+      apiName: "conceptNodes",
+      displayName: "conceptNodes",
+      pluralDisplayName: "conceptNodes",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objTopicCategory,
+    object: objAssoc2910ChnCaamConceptNode,
     metadata: {
-      apiName: "topic",
-      displayName: "topic",
-      pluralDisplayName: "topic",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkMemberSubjectToRule = defineLink({
-  apiName: "memberSubjectToRule",
+export const linkConceptToCrosswalkEdges = defineLink({
+  apiName: "conceptToCrosswalkEdges",
   one: {
-    object: objAssociationMember,
+    object: objAssoc2910ChnCaamConceptNode,
     metadata: {
-      apiName: "applicableRules",
-      displayName: "applicableRules",
-      pluralDisplayName: "applicableRules",
+      apiName: "crosswalkEdges",
+      displayName: "crosswalkEdges",
+      pluralDisplayName: "crosswalkEdges",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objRegulatoryRule,
+    object: objAssoc2910ChnCaamCrosswalkEdge,
     metadata: {
-      apiName: "member",
-      displayName: "member",
-      pluralDisplayName: "member",
+      apiName: "sourceConcept",
+      displayName: "sourceConcept",
+      pluralDisplayName: "sourceConcept",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "conceptNodeId",
 });
 
-export const linkCoverageEntryTracksRules = defineLink({
-  apiName: "coverageEntryTracksRules",
+export const linkSchemeToReceipts = defineLink({
+  apiName: "schemeToReceipts",
   one: {
-    object: objCoverageEntry,
+    object: objAssoc2910ChnCaamSchemeEntry,
     metadata: {
-      apiName: "cataloguedRules",
-      displayName: "cataloguedRules",
-      pluralDisplayName: "cataloguedRules",
+      apiName: "persistenceReceipts",
+      displayName: "persistenceReceipts",
+      pluralDisplayName: "persistenceReceipts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objRegulatoryRule,
+    object: objAssoc2910ChnCaamReceipt,
     metadata: {
-      apiName: "coverageEntry",
-      displayName: "coverageEntry",
-      pluralDisplayName: "coverageEntry",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkAuditEntryReferencesRule = defineLink({
-  apiName: "auditEntryReferencesRule",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "assoc2910ChnCaamToRepositoryAnchor",
   one: {
-    object: objAuditLedgerEntry,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "referencedRules",
-      displayName: "referencedRules",
-      pluralDisplayName: "referencedRules",
+      apiName: "assoc2910ChnCaamGovernedRecords",
+      displayName: "assoc2910ChnCaamGovernedRecords",
+      pluralDisplayName: "assoc2910ChnCaamGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objRegulatoryRule,
+    object: objAssoc2910ChnCaamSchemeEntry,
     metadata: {
-      apiName: "auditEntry",
-      displayName: "auditEntry",
-      pluralDisplayName: "auditEntry",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const actionSyncRuleCatalog = defineCreateObjectAction({
-  objectType: objRegulatoryRule,
-  apiName: "sync-rule-catalog",
-  displayName: "Sync Rule Catalog",
-  description: "Synchronise the latest set of CAAM self-regulatory rules from the authoritative source into the catalog, creating or updating RegulatoryRule records.",
+export const linkToCanonicalParent = defineLink({
+  apiName: "assoc2910ChnCaamToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "assoc2910ChnCaamSchemeItems",
+      displayName: "assoc2910ChnCaamSchemeItems",
+      pluralDisplayName: "assoc2910ChnCaamSchemeItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objAssoc2910ChnCaamSchemeEntry,
+    metadata: {
+      apiName: "canonicalScheme",
+      displayName: "canonicalScheme",
+      pluralDisplayName: "canonicalScheme",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionConfirmTaxonomyScheme = defineCreateObjectAction({
+  objectType: objAssoc2910ChnCaamSchemeEntry,
+  apiName: "confirm-taxonomy-scheme",
+  displayName: "Confirm Taxonomy Scheme",
+  description: "Confirm ASSOC-2910-CHN-CAAM scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    ruleCode: reqStr(),
-    ruleTitleZh: reqStr(),
-    ruleTitleEn: reqStr(),
+    schemeEntryId: reqStr(),
+    schemeCode: reqStr(),
+    canonicalParentScheme: reqStr(),
+    codebookDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -301,17 +363,17 @@ export const actionSyncRuleCatalog = defineCreateObjectAction({
   },
 });
 
-export const actionReportCoverage = defineCreateObjectAction({
-  objectType: objCoverageEntry,
-  apiName: "report-coverage",
-  displayName: "Report Coverage",
-  description: "Generate a bounded coverage report entry summarising entry-count, association-covered status, and topic breakdown for the current catalog state.",
+export const actionRegisterConceptNode = defineCreateObjectAction({
+  objectType: objAssoc2910ChnCaamConceptNode,
+  apiName: "register-concept-node",
+  displayName: "Register Concept Node",
+  description: "Deterministically register a ASSOC-2910-CHN-CAAM concept node from the official codebook.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    entryCount: reqInt(),
-    associationCovered: reqBool(),
-    topicBreakdownJson: reqStr(),
+    conceptNodeId: reqStr(),
+    classificationCode: reqStr(),
+    canonicalLabel: reqStr(),
+    hierarchyDepth: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -320,55 +382,17 @@ export const actionReportCoverage = defineCreateObjectAction({
   },
 });
 
-export const actionRecordAuditEntry = defineCreateObjectAction({
-  objectType: objAuditLedgerEntry,
-  apiName: "record-audit-entry",
-  displayName: "Record Audit Entry",
-  description: "Append an immutable audit ledger entry capturing an operation against the rule catalog with payload hash for integrity verification.",
+export const actionRecordCrosswalkEdge = defineCreateObjectAction({
+  objectType: objAssoc2910ChnCaamCrosswalkEdge,
+  apiName: "record-crosswalk-edge",
+  displayName: "Record Crosswalk Edge",
+  description: "Record a verified crosswalk edge from ASSOC-2910-CHN-CAAM.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    operationType: reqStr(),
-    actorId: reqStr(),
-    occurredAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRegisterMember = defineCreateObjectAction({
-  objectType: objAssociationMember,
-  apiName: "register-member",
-  displayName: "Register Member",
-  description: "Register or update an association member record reflecting current CAAM membership status and production volume.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    memberNameZh: reqStr(),
-    memberNameEn: reqStr(),
-    membershipTier: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionLinkFederationNode = defineCreateObjectAction({
-  objectType: objFederationNode,
-  apiName: "link-federation-node",
-  displayName: "Link Federation Node",
-  description: "Establish a federation link between this CAAM node and a peer association node in the cloud-itonami compliance-fact federation.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    repoSlug: reqStr(),
-    iso3166Code: reqStr(),
-    associationAbbr: reqStr(),
+    crosswalkEdgeId: reqStr(),
+    targetSchemeCode: reqStr(),
+    targetConceptCode: reqStr(),
+    mappingRelation: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

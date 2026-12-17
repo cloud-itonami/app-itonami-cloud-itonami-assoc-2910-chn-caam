@@ -1,10 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { TopicCategory } from './TopicCategory.js';
-import type { AssociationMember } from './AssociationMember.js';
-import type { CoverageEntry } from './CoverageEntry.js';
-import type { AuditLedgerEntry } from './AuditLedgerEntry.js';
+import type { Assoc2910ChnCaamSchemeEntry } from './Assoc2910ChnCaamSchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,30 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace RegulatoryRule {
+export namespace Assoc2910ChnCaamReceipt {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'effectiveDate'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'revisionCount'
-    | 'ruleCode'
-    | 'ruleTitleEn'
-    | 'ruleTitleZh'
-    | 'topicCategory'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly auditEntry: $SingleLinkAccessor<AuditLedgerEntry>;
-    readonly coverageEntry: $SingleLinkAccessor<CoverageEntry>;
-    readonly member: $SingleLinkAccessor<AssociationMember>;
-    readonly rules: TopicCategory.ObjectSet;
+    readonly schemeEntry: $SingleLinkAccessor<Assoc2910ChnCaamSchemeEntry>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -51,21 +52,9 @@ export namespace RegulatoryRule {
     /**
      *   property status: active
      *
-     *   display name: 'EffectiveDate'
-     */
-    readonly effectiveDate: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -81,33 +70,39 @@ export namespace RegulatoryRule {
     /**
      *   property status: active
      *
-     *   display name: 'RevisionCount'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly revisionCount: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RuleCode'
+     *   display name: 'ReceiptId'
      */
-    readonly ruleCode: $PropType['string'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'RuleTitleEn'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly ruleTitleEn: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RuleTitleZh'
+     *   display name: 'RootCid'
      */
-    readonly ruleTitleZh: $PropType['string'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TopicCategory'
+     *   display name: 'SchemeEntryId'
      */
-    readonly topicCategory: $PropType['string'] | undefined;
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -120,38 +115,44 @@ export namespace RegulatoryRule {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<RegulatoryRule, RegulatoryRule.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Assoc2910ChnCaamReceipt, Assoc2910ChnCaamReceipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof RegulatoryRule.Props = keyof RegulatoryRule.Props,
-  > = $Osdk.Instance<RegulatoryRule, OPTIONS, K>;
+    K extends keyof Assoc2910ChnCaamReceipt.Props = keyof Assoc2910ChnCaamReceipt.Props,
+  > = $Osdk.Instance<Assoc2910ChnCaamReceipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof RegulatoryRule.Props = keyof RegulatoryRule.Props,
+    K extends keyof Assoc2910ChnCaamReceipt.Props = keyof Assoc2910ChnCaamReceipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface RegulatoryRule extends $ObjectTypeDefinition {
+export interface Assoc2910ChnCaamReceipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'RegulatoryRule';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Assoc2910ChnCaamReceipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: RegulatoryRule.ObjectSet;
-    props: RegulatoryRule.Props;
-    linksType: RegulatoryRule.Links;
-    strictProps: RegulatoryRule.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'RegulatoryRule';
-    description: 'A single self-regulatory rule or standard published by CAAM covering motor vehicle manufacturing compliance.';
-    displayName: 'Regulatory Rule';
+    objectSet: Assoc2910ChnCaamReceipt.ObjectSet;
+    props: Assoc2910ChnCaamReceipt.Props;
+    linksType: Assoc2910ChnCaamReceipt.Links;
+    strictProps: Assoc2910ChnCaamReceipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Assoc2910ChnCaamReceipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ASSOC-2910-CHN-CAAM.';
+    displayName: 'ASSOC-2910-CHN-CAAM Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -159,21 +160,24 @@ export interface RegulatoryRule extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      auditEntry: $ObjectMetadata.Link<AuditLedgerEntry, false>;
-      coverageEntry: $ObjectMetadata.Link<CoverageEntry, false>;
-      member: $ObjectMetadata.Link<AssociationMember, false>;
-      rules: $ObjectMetadata.Link<TopicCategory, true>;
+      schemeEntry: $ObjectMetadata.Link<Assoc2910ChnCaamSchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -183,21 +187,9 @@ export interface RegulatoryRule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EffectiveDate'
-       */
-      effectiveDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -213,33 +205,39 @@ export interface RegulatoryRule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RevisionCount'
+       *   display name: 'OntologyVerificationState'
        */
-      revisionCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RuleCode'
+       *   display name: 'ReceiptId'
        */
-      ruleCode: $PropertyDef<'string', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RuleTitleEn'
+       *   display name: 'RepositoryAnchorId'
        */
-      ruleTitleEn: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RuleTitleZh'
+       *   display name: 'RootCid'
        */
-      ruleTitleZh: $PropertyDef<'string', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TopicCategory'
+       *   display name: 'SchemeEntryId'
        */
-      topicCategory: $PropertyDef<'string', 'nullable', 'single'>;
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -252,22 +250,28 @@ export interface RegulatoryRule extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.RegulatoryRule';
+    rid: 'ri.Assoc2910ChnCaamReceipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const RegulatoryRule = {
+export const Assoc2910ChnCaamReceipt = {
   type: 'object',
-  apiName: 'RegulatoryRule',
+  apiName: 'Assoc2910ChnCaamReceipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.RegulatoryRule',
+    rid: 'ri.Assoc2910ChnCaamReceipt',
   },
-} satisfies RegulatoryRule & { internalDoNotUseMetadata: { rid: string } } as RegulatoryRule;
+} satisfies Assoc2910ChnCaamReceipt & { internalDoNotUseMetadata: { rid: string } } as Assoc2910ChnCaamReceipt;

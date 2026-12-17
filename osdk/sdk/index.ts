@@ -1,22 +1,16 @@
-export {
-  linkFederationNode,
-  recordAuditEntry,
-  registerMember,
-  reportCoverage,
-  syncRuleCatalog,
-} from './ontology/actions.js';
+export { confirmTaxonomyScheme, recordCrosswalkEdge, registerConceptNode } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
 export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
-  AssociationMember,
-  AuditLedgerEntry,
-  CoverageEntry,
-  FederationNode,
-  RegulatoryRule,
-  TopicCategory,
+  Assoc2910ChnCaamConceptNode,
+  Assoc2910ChnCaamCrosswalkEdge,
+  Assoc2910ChnCaamReceipt,
+  Assoc2910ChnCaamSchemeEntry,
+  RepositoryAnchor,
+  BunruiTaikeiScheme,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';
